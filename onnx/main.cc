@@ -40,19 +40,30 @@ struct CPUNDAlloc
   void FreeData(DLTensor *tensor) { free(tensor->data); }
 };
 
-const char* labels[] = {"plane",
-                        "car",
-                        "bird",
-                        "cat",
-                        "deer",
-                        "dog",
-                        "frog",
-                        "horse",
-                        "ship",
-                        "truck"
-                    };
+// const char* labels[] = {"plane",
+//                         "car",
+//                         "bird",
+//                         "cat",
+//                         "deer",
+//                         "dog",
+//                         "frog",
+//                         "horse",
+//                         "ship",
+//                         "truck"
+//                     };
 
-const int shapes[] = {1, 3, 32, 32};
+// const int shapes[] = {1, 3, 32, 32};
+
+const char* labels[] = {
+    "Foreign material",
+    "Over etching",
+    "Residue",
+    "Resin",
+    "Size not enough",
+    "UnProcessed"
+};
+
+const int shapes[] = {1, 96, 96, 3};
 
 #define LABELS_COUNT (sizeof(labels) / sizeof(labels[0]))
 
@@ -102,7 +113,7 @@ int main(int argc, char** argv)
     // Create and initialize the input array
     tvm::ffi::Tensor IMG = tvm::ffi::Tensor::FromNDAlloc(CPUNDAlloc(), {shapes[0], shapes[1], shapes[2], shapes[3]}, {kDLFloat, 32, 1}, device);
 
-    memcpy(IMG->data, input_img.data(), sizeof(float) * input_img.size());
+    memcpy(IMG.data_ptr(), input_img.data(), sizeof(float) * input_img.size());
 
     // Measure Take Time
     // Get starting timepoint
@@ -116,7 +127,7 @@ int main(int argc, char** argv)
     cout << "Time taken by function: "
          << duration.count() << " microseconds" << endl;
 
-    memcpy(C.data(), output->data, sizeof(float) * C.size());
+    memcpy(C.data(), output.data_ptr(), sizeof(float) * C.size());
 
     printf("Output C:\n");
     for (int i = 0; i < LABELS_COUNT; ++i) 
